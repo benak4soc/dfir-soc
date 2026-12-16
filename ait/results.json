@@ -1,0 +1,696 @@
+{
+  "fox": {
+    "phases": {
+      "network_scans": {
+        "detected": false,
+        "first_delay_s": null,
+        "hits": 0,
+        "rules": []
+      },
+      "service_scans": {
+        "detected": true,
+        "first_delay_s": 15.0,
+        "hits": 58,
+        "rules": [
+          "100901"
+        ]
+      },
+      "wpscan": {
+        "detected": true,
+        "first_delay_s": 5.0,
+        "hits": 353,
+        "rules": [
+          "100902"
+        ]
+      },
+      "dirb": {
+        "detected": true,
+        "first_delay_s": 1.0,
+        "hits": 28930,
+        "rules": [
+          "100902"
+        ]
+      },
+      "webshell": {
+        "detected": true,
+        "first_delay_s": 4.0,
+        "hits": 14,
+        "rules": [
+          "100905"
+        ]
+      },
+      "cracking": {
+        "detected": false,
+        "first_delay_s": null,
+        "hits": 0,
+        "rules": []
+      },
+      "reverse_shell": {
+        "detected": false,
+        "first_delay_s": null,
+        "hits": 0,
+        "rules": []
+      },
+      "privilege_escalation": {
+        "detected": true,
+        "first_delay_s": 11.0,
+        "hits": 3,
+        "rules": [
+          "100903",
+          "100904"
+        ]
+      },
+      "service_stop": {
+        "detected": true,
+        "first_delay_s": 1.683000087738037,
+        "hits": 1,
+        "rules": [
+          "100906"
+        ]
+      },
+      "dnsteal": {
+        "detected": false,
+        "first_delay_s": null,
+        "hits": 0,
+        "rules": [
+          "100907"
+        ]
+      }
+    },
+    "false_positives": {
+      "100907": 222,
+      "100903": 2
+    },
+    "detections_in_other_phase": {
+      "100902": 2,
+      "100905": 1
+    }
+  },
+  "harrison": {
+    "phases": {
+      "network_scans": {
+        "detected": false,
+        "first_delay_s": null,
+        "hits": 0,
+        "rules": []
+      },
+      "service_scans": {
+        "detected": true,
+        "first_delay_s": 1.0,
+        "hits": 26,
+        "rules": [
+          "100901"
+        ]
+      },
+      "wpscan": {
+        "detected": true,
+        "first_delay_s": 16.0,
+        "hits": 343,
+        "rules": [
+          "100902"
+        ]
+      },
+      "dirb": {
+        "detected": true,
+        "first_delay_s": 1.0,
+        "hits": 29276,
+        "rules": [
+          "100902"
+        ]
+      },
+      "webshell": {
+        "detected": true,
+        "first_delay_s": 6.0,
+        "hits": 11,
+        "rules": [
+          "100905"
+        ]
+      },
+      "cracking": {
+        "detected": false,
+        "first_delay_s": null,
+        "hits": 0,
+        "rules": []
+      },
+      "reverse_shell": {
+        "detected": false,
+        "first_delay_s": null,
+        "hits": 0,
+        "rules": []
+      },
+      "privilege_escalation": {
+        "detected": true,
+        "first_delay_s": 17.0,
+        "hits": 5,
+        "rules": [
+          "100903",
+          "100904"
+        ]
+      },
+      "service_stop": {
+        "detected": true,
+        "first_delay_s": 1.8340001106262207,
+        "hits": 1,
+        "rules": [
+          "100906"
+        ]
+      },
+      "dnsteal": {
+        "detected": false,
+        "first_delay_s": null,
+        "hits": 0,
+        "rules": [
+          "100907"
+        ]
+      }
+    },
+    "false_positives": {
+      "100907": 403
+    },
+    "detections_in_other_phase": {
+      "100907": 6,
+      "100905": 1
+    }
+  },
+  "russellmitchell": {
+    "phases": {
+      "network_scans": {
+        "detected": false,
+        "first_delay_s": null,
+        "hits": 0,
+        "rules": []
+      },
+      "service_scans": {
+        "detected": true,
+        "first_delay_s": 1.0,
+        "hits": 70,
+        "rules": [
+          "100901"
+        ]
+      },
+      "wpscan": {
+        "detected": true,
+        "first_delay_s": 11.0,
+        "hits": 227,
+        "rules": [
+          "100902"
+        ]
+      },
+      "dirb": {
+        "detected": true,
+        "first_delay_s": 1.0,
+        "hits": 321,
+        "rules": [
+          "100902"
+        ]
+      },
+      "webshell": {
+        "detected": true,
+        "first_delay_s": 4.0,
+        "hits": 29,
+        "rules": [
+          "100905"
+        ]
+      },
+      "cracking": {
+        "detected": false,
+        "first_delay_s": null,
+        "hits": 0,
+        "rules": []
+      },
+      "reverse_shell": {
+        "detected": false,
+        "first_delay_s": null,
+        "hits": 0,
+        "rules": []
+      },
+      "privilege_escalation": {
+        "detected": true,
+        "first_delay_s": 19.0,
+        "hits": 3,
+        "rules": [
+          "100903",
+          "100904"
+        ]
+      },
+      "service_stop": {
+        "detected": true,
+        "first_delay_s": 1.2980000972747803,
+        "hits": 1,
+        "rules": [
+          "100906"
+        ]
+      },
+      "dnsteal": {
+        "detected": false,
+        "first_delay_s": null,
+        "hits": 0,
+        "rules": [
+          "100907"
+        ]
+      }
+    },
+    "false_positives": {
+      "100907": 323
+    },
+    "detections_in_other_phase": {
+      "100907": 5,
+      "100902": 2,
+      "100905": 1
+    }
+  },
+  "santos": {
+    "phases": {
+      "network_scans": {
+        "detected": false,
+        "first_delay_s": null,
+        "hits": 0,
+        "rules": []
+      },
+      "service_scans": {
+        "detected": true,
+        "first_delay_s": 2.0,
+        "hits": 35,
+        "rules": [
+          "100901"
+        ]
+      },
+      "wpscan": {
+        "detected": true,
+        "first_delay_s": 3.0,
+        "hits": 233,
+        "rules": [
+          "100902"
+        ]
+      },
+      "dirb": {
+        "detected": true,
+        "first_delay_s": 2.0,
+        "hits": 317,
+        "rules": [
+          "100902"
+        ]
+      },
+      "webshell": {
+        "detected": true,
+        "first_delay_s": 2.0,
+        "hits": 29,
+        "rules": [
+          "100905"
+        ]
+      },
+      "cracking": {
+        "detected": false,
+        "first_delay_s": null,
+        "hits": 0,
+        "rules": []
+      },
+      "reverse_shell": {
+        "detected": false,
+        "first_delay_s": null,
+        "hits": 0,
+        "rules": []
+      },
+      "privilege_escalation": {
+        "detected": true,
+        "first_delay_s": 10.0,
+        "hits": 4,
+        "rules": [
+          "100903",
+          "100904"
+        ]
+      },
+      "service_stop": {
+        "detected": true,
+        "first_delay_s": 1.0190000534057617,
+        "hits": 1,
+        "rules": [
+          "100906"
+        ]
+      },
+      "dnsteal": {
+        "detected": false,
+        "first_delay_s": null,
+        "hits": 0,
+        "rules": [
+          "100907"
+        ]
+      }
+    },
+    "false_positives": {
+      "100907": 217,
+      "100903": 1
+    },
+    "detections_in_other_phase": {
+      "100907": 1,
+      "100902": 1,
+      "100905": 1
+    }
+  },
+  "shaw": {
+    "phases": {
+      "network_scans": {
+        "detected": false,
+        "first_delay_s": null,
+        "hits": 0,
+        "rules": []
+      },
+      "service_scans": {
+        "detected": true,
+        "first_delay_s": 1.0,
+        "hits": 1,
+        "rules": [
+          "100901"
+        ]
+      },
+      "wpscan": {
+        "detected": true,
+        "first_delay_s": 8.0,
+        "hits": 65,
+        "rules": [
+          "100902"
+        ]
+      },
+      "dirb": {
+        "detected": true,
+        "first_delay_s": 1.0,
+        "hits": 303,
+        "rules": [
+          "100902"
+        ]
+      },
+      "webshell": {
+        "detected": true,
+        "first_delay_s": 3.0,
+        "hits": 8,
+        "rules": [
+          "100905"
+        ]
+      },
+      "cracking": {
+        "detected": false,
+        "first_delay_s": null,
+        "hits": 0,
+        "rules": []
+      },
+      "reverse_shell": {
+        "detected": false,
+        "first_delay_s": null,
+        "hits": 0,
+        "rules": []
+      },
+      "privilege_escalation": {
+        "detected": true,
+        "first_delay_s": 12.0,
+        "hits": 4,
+        "rules": [
+          "100903",
+          "100904"
+        ]
+      },
+      "service_stop": {
+        "detected": true,
+        "first_delay_s": 1.4909999370574951,
+        "hits": 1,
+        "rules": [
+          "100906"
+        ]
+      },
+      "dnsteal": {
+        "detected": false,
+        "first_delay_s": null,
+        "hits": 0,
+        "rules": [
+          "100907"
+        ]
+      }
+    },
+    "false_positives": {
+      "100907": 7,
+      "100901": 1
+    },
+    "detections_in_other_phase": {
+      "100905": 1
+    }
+  },
+  "wardbeck": {
+    "phases": {
+      "network_scans": {
+        "detected": false,
+        "first_delay_s": null,
+        "hits": 0,
+        "rules": []
+      },
+      "service_scans": {
+        "detected": true,
+        "first_delay_s": 1.0,
+        "hits": 28,
+        "rules": [
+          "100901"
+        ]
+      },
+      "wpscan": {
+        "detected": true,
+        "first_delay_s": 3.0,
+        "hits": 63,
+        "rules": [
+          "100902"
+        ]
+      },
+      "dirb": {
+        "detected": true,
+        "first_delay_s": 1.0,
+        "hits": 307,
+        "rules": [
+          "100902"
+        ]
+      },
+      "webshell": {
+        "detected": true,
+        "first_delay_s": 4.0,
+        "hits": 30,
+        "rules": [
+          "100905"
+        ]
+      },
+      "cracking": {
+        "detected": false,
+        "first_delay_s": null,
+        "hits": 0,
+        "rules": []
+      },
+      "reverse_shell": {
+        "detected": false,
+        "first_delay_s": null,
+        "hits": 0,
+        "rules": []
+      },
+      "privilege_escalation": {
+        "detected": true,
+        "first_delay_s": 14.0,
+        "hits": 4,
+        "rules": [
+          "100903",
+          "100904"
+        ]
+      },
+      "service_stop": {
+        "detected": true,
+        "first_delay_s": 1.499000072479248,
+        "hits": 1,
+        "rules": [
+          "100906"
+        ]
+      },
+      "dnsteal": {
+        "detected": false,
+        "first_delay_s": null,
+        "hits": 0,
+        "rules": [
+          "100907"
+        ]
+      }
+    },
+    "false_positives": {
+      "100907": 178,
+      "100903": 1,
+      "100906": 1
+    },
+    "detections_in_other_phase": {
+      "100905": 1
+    }
+  },
+  "wheeler": {
+    "phases": {
+      "network_scans": {
+        "detected": false,
+        "first_delay_s": null,
+        "hits": 0,
+        "rules": []
+      },
+      "service_scans": {
+        "detected": true,
+        "first_delay_s": 1.0,
+        "hits": 57,
+        "rules": [
+          "100901"
+        ]
+      },
+      "wpscan": {
+        "detected": true,
+        "first_delay_s": 5.0,
+        "hits": 473,
+        "rules": [
+          "100902"
+        ]
+      },
+      "dirb": {
+        "detected": true,
+        "first_delay_s": 1.0,
+        "hits": 30027,
+        "rules": [
+          "100902"
+        ]
+      },
+      "webshell": {
+        "detected": true,
+        "first_delay_s": 3.0,
+        "hits": 7,
+        "rules": [
+          "100905"
+        ]
+      },
+      "cracking": {
+        "detected": false,
+        "first_delay_s": null,
+        "hits": 0,
+        "rules": []
+      },
+      "reverse_shell": {
+        "detected": false,
+        "first_delay_s": null,
+        "hits": 0,
+        "rules": []
+      },
+      "privilege_escalation": {
+        "detected": true,
+        "first_delay_s": 15.0,
+        "hits": 4,
+        "rules": [
+          "100903",
+          "100904"
+        ]
+      },
+      "service_stop": {
+        "detected": true,
+        "first_delay_s": 1.2249999046325684,
+        "hits": 1,
+        "rules": [
+          "100906"
+        ]
+      },
+      "dnsteal": {
+        "detected": false,
+        "first_delay_s": null,
+        "hits": 0,
+        "rules": [
+          "100907"
+        ]
+      }
+    },
+    "false_positives": {
+      "100907": 305
+    },
+    "detections_in_other_phase": {
+      "100902": 2,
+      "100905": 1
+    }
+  },
+  "wilson": {
+    "phases": {
+      "network_scans": {
+        "detected": false,
+        "first_delay_s": null,
+        "hits": 0,
+        "rules": []
+      },
+      "service_scans": {
+        "detected": true,
+        "first_delay_s": 2.0,
+        "hits": 66,
+        "rules": [
+          "100901"
+        ]
+      },
+      "wpscan": {
+        "detected": true,
+        "first_delay_s": 4.0,
+        "hits": 226,
+        "rules": [
+          "100902"
+        ]
+      },
+      "dirb": {
+        "detected": true,
+        "first_delay_s": 1.0,
+        "hits": 30305,
+        "rules": [
+          "100902"
+        ]
+      },
+      "webshell": {
+        "detected": true,
+        "first_delay_s": 4.0,
+        "hits": 5,
+        "rules": [
+          "100905"
+        ]
+      },
+      "cracking": {
+        "detected": false,
+        "first_delay_s": null,
+        "hits": 0,
+        "rules": []
+      },
+      "reverse_shell": {
+        "detected": false,
+        "first_delay_s": null,
+        "hits": 0,
+        "rules": []
+      },
+      "privilege_escalation": {
+        "detected": true,
+        "first_delay_s": 14.0,
+        "hits": 4,
+        "rules": [
+          "100903",
+          "100904"
+        ]
+      },
+      "service_stop": {
+        "detected": true,
+        "first_delay_s": 1.811000108718872,
+        "hits": 1,
+        "rules": [
+          "100906"
+        ]
+      },
+      "dnsteal": {
+        "detected": false,
+        "first_delay_s": null,
+        "hits": 0,
+        "rules": [
+          "100907"
+        ]
+      }
+    },
+    "false_positives": {
+      "100907": 323,
+      "100903": 3
+    },
+    "detections_in_other_phase": {
+      "100902": 2,
+      "100905": 1
+    }
+  }
+}

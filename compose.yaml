@@ -1,0 +1,24 @@
+services:
+  playbook:
+    image: python:3.12-slim
+    working_dir: /app
+    environment:
+      PYTHONPATH: /app/src
+      IRIS_URL: ${IRIS_URL:-}
+      IRIS_API_KEY: ${IRIS_API_KEY:-}
+      IRIS_CUSTOMER_ID: ${IRIS_CUSTOMER_ID:-1}
+      IRIS_CLASSIFICATION_ID: ${IRIS_CLASSIFICATION_ID:-1}
+      IRIS_SEVERITY_ID: ${IRIS_SEVERITY_ID:-4}
+      IRIS_ALERT_STATUS_ID: ${IRIS_ALERT_STATUS_ID:-2}
+      MISP_URL: ${MISP_URL:-}
+      MISP_API_KEY: ${MISP_API_KEY:-}
+      LAB_TOKEN: ${LAB_TOKEN:-}
+      DFIR_TLS_VERIFY: ${DFIR_TLS_VERIFY:-1}
+      PLAYBOOK_DEDUP_SECONDS: ${PLAYBOOK_DEDUP_SECONDS:-3600}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./:/app
+    command: ["python", "-m", "dfir_soc.webhook"]
+    ports:
+      - "127.0.0.1:8088:8088"

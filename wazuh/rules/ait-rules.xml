@@ -1,0 +1,104 @@
+<!--
+  AIT Alert Data Set use cases UC1-UC7 (rules 100901-100907), on top of the stock Wazuh ruleset.
+  Copy to /var/ossec/etc/rules/ on the manager together with decoders/ait-decoders.xml.
+  Offline twins of every rule live in src/dfir_soc/ait.py and are scored in ait/score.py.
+  Rule 100908 is a level-3 helper and is not forwarded to Shuffle.
+-->
+<group name="ait,dfir_lab,">
+
+  <!-- UC1 service scan (T1046): sshd banner grab, Nmap NSE user agent in a web log, Suricata ET SCAN. -->
+  <rule id="100901" level="8" ignore="300">
+    <if_sid>5706, 31100, 31101, 86601</if_sid>
+    <regex type="pcre2">Did not receive identification string|Bad protocol version identification|Nmap Scripting Engine|ET SCAN </regex>
+    <description>AIT UC1: network service scan against a server</description>
+    <mitre>
+      <id>T1046</id>
+    </mitre>
+    <group>recon,service_scan,</group>
+  </rule>
+
+  <!-- UC2/UC3 WordPress scan and directory brute force (T1595.002, T1595.003).
+       Stock 31151 already counts many 4xx from one source; ignore= keeps one alert per 10 minutes
+       because dirb alone produces about 29,000 31151 alerts per scenario. -->
+  <rule id="100902" level="10" ignore="600">
+    <if_sid>31151</if_sid>
+    <description>AIT UC2/UC3: web vulnerability scan or directory brute force</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1595.003</id>
+    </mitre>
+    <group>recon,web_scan,</group>
+  </rule>
+
+  <!-- UC4 helper: su session opened by a service account (uid 1-999, e.g. www-data = 33). -->
+  <rule id="100908" level="3">
+    <if_sid>5501</if_sid>
+    <program_name>^su$</program_name>
+    <regex type="pcre2">by \(uid=[1-9]\d{0,2}\)</regex>
+    <description>AIT helper: su session opened by a service account</description>
+    <group>privilege_escalation,</group>
+  </rule>
+
+  <!-- UC4 privilege escalation (T1078.003, T1548.003): sudo to root within 10 minutes of a su
+       from a service account on the same host. Listed before 100903 so it wins when both apply. -->
+  <rule id="100904" level="12" frequency="2" timeframe="600">
+    <if_sid>5402, 5403</if_sid>
+    <if_matched_sid>100908</if_matched_sid>
+    <same_location />
+    <description>AIT UC4: sudo to root shortly after a service account switched user</description>
+    <mitre>
+      <id>T1078.003</id>
+      <id>T1548.003</id>
+    </mitre>
+    <group>privilege_escalation,</group>
+  </rule>
+
+  <!-- UC4 first sudo by a user (T1548.003). -->
+  <rule id="100903" level="8">
+    <if_sid>5403</if_sid>
+    <description>AIT UC4: first time this user ran sudo</description>
+    <mitre>
+      <id>T1548.003</id>
+    </mitre>
+    <group>privilege_escalation,</group>
+  </rule>
+
+  <!-- UC5 web shell (T1190, T1505.003): WordPress never serves PHP from the uploads directory.
+       Resized copies (name-225x300.php) are thumbnails users load from the media library; excluded. -->
+  <rule id="100905" level="12">
+    <if_sid>31100, 31108</if_sid>
+    <url type="pcre2">(?i)^/wp-content/uploads/(?!.*-\d+x\d+\.php).*\.(php\d?|phtml|phar)(\?|$)</url>
+    <id>^2</id>
+    <description>AIT UC5: PHP file executed from the WordPress uploads directory (web shell)</description>
+    <mitre>
+      <id>T1190</id>
+      <id>T1505.003</id>
+    </mitre>
+    <group>web,attack,webshell,</group>
+  </rule>
+
+  <!-- UC6 service stop (T1489): SERVICE_STOP for a unit outside the baseline learned on days
+       before the attacks (ait/known_units.txt). Normal maintenance units are listed here. -->
+  <rule id="100906" level="10">
+    <if_sid>80700</if_sid>
+    <field name="audit.type">^SERVICE_STOP$</field>
+    <regex type="pcre2" negate="yes">unit=(apport|apt-daily|apt-daily-upgrade|fstrim|grub-common|motd-news|phpsessionclean|polkit|ssh|systemd-[a-z-]+|ua-messaging|user@\d+|user-runtime-dir@\d+|man-db|logrotate|e2scrub_all|e2scrub_reap|snapd[a-z.-]*|unattended-upgrades|ufw|cron|rsyslog|auditd)\s</regex>
+    <description>AIT UC6: unknown systemd service stopped</description>
+    <mitre>
+      <id>T1489</id>
+    </mitre>
+    <group>audit,service_stop,</group>
+  </rule>
+
+  <!-- UC7 DNS exfiltration (T1048.003): written by ait/dns_entropy.py, which scores dnsmasq
+       query names by length and Shannon entropy and reports one line per source per 10 minutes. -->
+  <rule id="100907" level="12">
+    <decoded_as>dfir-dnsexfil</decoded_as>
+    <description>AIT UC7: high-entropy DNS queries from one source (possible DNS exfiltration)</description>
+    <mitre>
+      <id>T1048.003</id>
+    </mitre>
+    <group>exfiltration,dns,</group>
+  </rule>
+
+</group>

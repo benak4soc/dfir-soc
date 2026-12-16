@@ -1,0 +1,13 @@
+<!--
+  Decoder for findings written by ait/dns_entropy.py (UC7):
+  Feb  8 09:15:00 inet-firewall dfir-dnsexfil: src=192.168.131.109 queries=23 window=600 max_entropy=5.12 sample=3x6-.258-.AAgA...greer.biz
+-->
+<decoder name="dfir-dnsexfil">
+  <program_name>^dfir-dnsexfil$</program_name>
+</decoder>
+
+<decoder name="dfir-dnsexfil">
+  <parent>dfir-dnsexfil</parent>
+  <regex>src=(\S+) queries=(\d+) window=(\d+) max_entropy=(\S+) sample=(\S+)</regex>
+  <order>srcip,dns.queries,dns.window,dns.entropy,dns.sample</order>
+</decoder>

@@ -1,0 +1,18 @@
+# Lab override: join the IRIS and MISP Docker networks so the playbook can reach
+# them by container name instead of through host.docker.internal.
+# Start IRIS and MISP first, then:
+#   docker compose -f compose.yaml -f compose.lab.yaml up -d
+# and in .env use IRIS_URL=https://iriswebapp_nginx:8443 and MISP_URL=https://misp-nginx:8443
+services:
+  playbook:
+    networks:
+      - default
+      - iris_frontend
+      - misp
+
+networks:
+  iris_frontend:
+    external: true
+  misp:
+    name: misp-docker_default
+    external: true

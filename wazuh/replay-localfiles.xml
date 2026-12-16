@@ -1,0 +1,7 @@
+<ossec_config>
+  <!-- AIT replay targets written by ait/replay.py. Append to /var/ossec/etc/ossec.conf and restart. -->
+  <localfile><log_format>apache</log_format><location>/var/log/ait/intranet-access.log</location></localfile>
+  <localfile><log_format>syslog</log_format><location>/var/log/ait/auth.log</location></localfile>
+  <localfile><log_format>audit</log_format><location>/var/log/ait/audit.log</location></localfile>
+  <localfile><log_format>syslog</log_format><location>/var/log/ait/dnsexfil.log</location></localfile>
+</ossec_config>

@@ -1,0 +1,353 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<title>Examiner demo runbook</title>
+<meta name="claude:search" content="A step-by-step runbook for demonstrating a DFIR security lab to a course examiner. It walks through each detection use case with what to say, one command to trigger it, where to look in Wazuh, Shuffle, MISP and DFIR-IRIS, and what should appear, with a flow diagram per use case. Also a pre-demo checklist, fallbacks and troubleshooting. Like an operations runbook or demo script.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e6ecec);--teal:light-dark(#0b5d63,#2a9aa2);--on:#ffffff;--rule:light-dark(#d9dddf,#26343a);--soft:light-dark(#eef4f4,#132024);--red:light-dark(#b3261e,#ff7b72)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.08;margin:0 0 12px}
+h1{font-size:clamp(34px,5vw,50px)} h2{font-size:clamp(26px,3.4vw,36px);margin-top:8px}
+h3{font-size:20px;margin:0} h4{font-size:15px;margin:0 0 6px;color:var(--teal)}
+p{max-width:70ch} .small{font-size:14px;opacity:.8} .meta{margin:4px 0 0;font-size:14px;opacity:.75}
+code{font:13.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+pre{margin:0;overflow-x:auto;padding:12px 14px;background:var(--soft);border-radius:8px;font-size:13.5px;line-height:1.5}
+.code{position:relative;margin:6px 0 8px}
+.cp{position:absolute;top:6px;right:6px;font:600 13px Inter,sans-serif;padding:6px 10px;min-height:32px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
+.cp:focus-visible,a:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+a{color:var(--teal)}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,48px);align-items:center}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero svg{width:100%;height:auto;display:block}
+.lead{font-size:18px}
+.facts{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:18px}
+.facts b{display:block;font:400 30px/1 "Libre Caslon Text",serif;color:var(--teal)}
+.facts span{font-size:14px;opacity:.8}
+.alert{border-left:4px solid var(--red);padding:10px 14px;background:var(--soft);border-radius:0 8px 8px 0;margin-top:20px;max-width:70ch}
+nav.scroll{display:flex;gap:18px;white-space:nowrap;padding:12px max(5vw,16px);border-block:1px solid var(--rule);font-size:15px}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;background:var(--bg);z-index:2}}
+.scroll{overflow-x:auto}
+ol.pre{padding-left:1.4em;display:grid;gap:14px;max-width:880px}
+ol.pre p{margin:2px 0 0;font-size:15px}
+.bar{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 4.5em;gap:12px;align-items:center;font-size:14.5px;padding:3px 0}
+.track{height:14px;background:var(--soft);border-radius:3px;display:block} .track span{display:block;height:100%;background:var(--teal);border-radius:3px}
+.min{text-align:right;opacity:.75}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr) 4em}.track{display:none}}
+.uc{border-top:1px solid var(--rule);padding-top:24px;margin-top:28px}
+.flow{margin:14px 0} .flow svg{min-width:640px;width:100%;height:auto;display:block}
+.flow figcaption{font-size:14px;opacity:.8;margin-top:4px}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 32px}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}
+.steps p,.steps li{font-size:15px} .steps ol{padding-left:1.2em;margin:0}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600}
+.two{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.soft{background:var(--soft)}
+details{margin-top:10px} summary{cursor:pointer;font-weight:600;min-height:32px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<section class="band"><div class="wrap hero">
+ <div>
+  <h1>Examiner demo runbook</h1>
+  <p class="lead">Every use case in both synopses becomes one command on the laptop, and the examiner watches it travel from a log line to a Wazuh alert, a Shuffle run, a MISP lookup and a DFIR-IRIS case.</p>
+  <div class="facts"><div><b>7</b><span>AIT phases shown live</span></div><div><b>8</b><span>account and EICAR stories</span></div><div><b>~40</b><span>minutes, with Q&amp;A trimmable</span></div></div>
+  <div class="alert"><b>Do first:</b> the playbook container is stopped (it exited when Docker Desktop restarted). Start it with step 3 of the checklist, or no IRIS cases will open.</div>
+ </div>
+ <figure style="margin:0"><div class="scroll"><svg viewBox="0 0 900 330" role="img" aria-label="A log line on the laptop flows into the Wazuh manager, a custom rule fires, Shuffle calls the playbook, the playbook asks MISP and opens a DFIR-IRIS case">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g font-size="13">
+<rect x="10" y="40" width="190" height="120" rx="10" fill="none" stroke="currentColor" stroke-opacity=".4"/>
+<text x="105" y="66" text-anchor="middle" font-weight="600">PowerShell on laptop</text>
+<text x="105" y="92" text-anchor="middle" font-family="ui-monospace,monospace" font-size="12.5">demo uc5</text>
+<text x="105" y="118" text-anchor="middle" font-size="12" opacity=".75">appends a real AIT line</text>
+<text x="105" y="136" text-anchor="middle" font-size="12" opacity=".75">to /var/log/ait/*.log</text>
+<rect x="250" y="20" width="220" height="160" rx="10" fill="var(--teal)"/>
+<text x="360" y="48" text-anchor="middle" font-weight="600" fill="var(--on)">Wazuh 4.14 manager</text>
+<text x="360" y="76" text-anchor="middle" font-size="12" fill="var(--on)">decoder → stock rule</text>
+<text x="360" y="96" text-anchor="middle" font-size="12" fill="var(--on)">→ custom rule 1009xx</text>
+<text x="360" y="124" text-anchor="middle" font-size="12" fill="var(--on)">alert + MITRE tag</text>
+<text x="360" y="152" text-anchor="middle" font-size="12" fill="var(--on)" opacity=".85">dashboard https://localhost</text>
+<rect x="520" y="40" width="170" height="120" rx="10" fill="none" stroke="currentColor" stroke-opacity=".4"/>
+<text x="605" y="66" text-anchor="middle" font-weight="600">Shuffle</text>
+<text x="605" y="92" text-anchor="middle" font-size="12" opacity=".8">webhook trigger</text>
+<text x="605" y="112" text-anchor="middle" font-size="12" opacity=".8">HTTP POST to playbook</text>
+<text x="605" y="140" text-anchor="middle" font-size="12" opacity=".7">localhost:3001</text>
+<rect x="720" y="40" width="170" height="120" rx="10" fill="none" stroke="currentColor" stroke-opacity=".4"/>
+<text x="805" y="66" text-anchor="middle" font-weight="600">Playbook :8088</text>
+<text x="805" y="92" text-anchor="middle" font-size="12" opacity=".8">dedup per rule+source</text>
+<text x="805" y="112" text-anchor="middle" font-size="12" opacity=".8">recommendation</text>
+<text x="805" y="140" text-anchor="middle" font-size="12" opacity=".7">no auto-blocking</text>
+<rect x="560" y="230" width="150" height="80" rx="10" fill="none" stroke="currentColor" stroke-opacity=".4"/>
+<text x="635" y="258" text-anchor="middle" font-weight="600">MISP :8444</text>
+<text x="635" y="282" text-anchor="middle" font-size="12" opacity=".8">IP, domain, SHA-256</text>
+<rect x="740" y="230" width="150" height="80" rx="10" fill="none" stroke="var(--red)" stroke-width="2"/>
+<text x="815" y="258" text-anchor="middle" font-weight="600">DFIR-IRIS :8443</text>
+<text x="815" y="282" text-anchor="middle" font-size="12" opacity=".8">case + alert</text>
+<line x1="200" y1="100" x2="246" y2="100" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="223" y="90" text-anchor="middle" font-size="11" opacity=".7">reads</text>
+<line x1="470" y1="100" x2="516" y2="100" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="493" y="90" text-anchor="middle" font-size="11" opacity=".7">JSON</text>
+<line x1="690" y1="100" x2="716" y2="100" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/>
+<line x1="780" y1="160" x2="660" y2="226" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="700" y="200" text-anchor="end" font-size="11" opacity=".7">lookup</text>
+<line x1="815" y1="160" x2="815" y2="226" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="822" y="200" font-size="11" opacity=".7">opens</text>
+<text x="10" y="215" font-size="12.5" font-weight="600">AIT attack chain (harrison)</text>
+</g>
+<g font-size="11.5"><circle cx="16" cy="228" r="5" fill="none" stroke="currentColor" stroke-opacity="0.5"/><text x="28" y="232" opacity="0.6">1 network scans · gap</text><circle cx="281" cy="228" r="5" fill="var(--teal)" stroke="var(--teal)" stroke-opacity="1"/><text x="293" y="232" opacity="1">2 service scans · UC1</text><circle cx="16" cy="247" r="5" fill="var(--teal)" stroke="var(--teal)" stroke-opacity="1"/><text x="28" y="251" opacity="1">3 wpscan · UC2</text><circle cx="281" cy="247" r="5" fill="var(--teal)" stroke="var(--teal)" stroke-opacity="1"/><text x="293" y="251" opacity="1">4 dirb · UC3</text><circle cx="16" cy="266" r="5" fill="var(--teal)" stroke="var(--teal)" stroke-opacity="1"/><text x="28" y="270" opacity="1">5 webshell · UC5</text><circle cx="281" cy="266" r="5" fill="none" stroke="currentColor" stroke-opacity="0.5"/><text x="293" y="270" opacity="0.6">6 cracking · gap</text><circle cx="16" cy="285" r="5" fill="none" stroke="currentColor" stroke-opacity="0.5"/><text x="28" y="289" opacity="0.6">7 reverse shell · gap</text><circle cx="281" cy="285" r="5" fill="var(--teal)" stroke="var(--teal)" stroke-opacity="1"/><text x="293" y="289" opacity="1">8 priv. escalation · UC4</text><circle cx="16" cy="304" r="5" fill="var(--teal)" stroke="var(--teal)" stroke-opacity="1"/><text x="28" y="308" opacity="1">9 service stop · UC6</text><circle cx="281" cy="304" r="5" fill="var(--teal)" stroke="var(--teal)" stroke-opacity="1"/><text x="293" y="308" opacity="1">10 dnsteal · UC7</text></g>
+</svg></div><figcaption class="small">Filled dots are the seven AIT phases this lab detects; open dots are the three known gaps.</figcaption></figure>
+</div></section>
+
+<nav class="scroll" aria-label="Sections"><a href="#before">Before the demo</a><a href="#order">Running order</a><a href="#ait">AIT use cases</a><a href="#uc8">UC8 pipeline</a><a href="#lab">Account and EICAR</a><a href="#evidence">Results and gaps</a><a href="#fallback">If something breaks</a><a href="#helper">demo.sh</a></nav>
+
+<section class="band" id="before"><div class="wrap">
+ <h2>Before the examiner arrives: nine steps, about 20 minutes</h2>
+ <p>Run the commands in PowerShell. Everything runs on the laptop alone; the remote Windows VM is not needed (see the end of the page).</p>
+ <ol class="pre"><li><h4>Start Docker Desktop and check the containers</h4><div class="code"><button class="cp" type="button">Copy</button><pre><code>docker ps --format &quot;table {{.Names}}\t{{.Status}}&quot;</code></pre></div><p>Expect Wazuh (3), Shuffle (5), MISP and IRIS containers Up. tenzir-node shows as Created: leave it, it was never started and uses no port.</p></li><li><h4>Let rehearsal and demo both open cases</h4><div class="code"><button class="cp" type="button">Copy</button><pre><code>cd C:\path\to\IMDR\dfir-soc
+Add-Content .env &quot;PLAYBOOK_DEDUP_SECONDS=60&quot;</code></pre></div><p>The playbook opens one case per rule and source per hour by default. At 60 s, a rehearsal at 13:00 does not block the same case at 13:40.</p></li><li><h4>Start the playbook (it is stopped right now)</h4><div class="code"><button class="cp" type="button">Copy</button><pre><code>docker compose -f compose.yaml -f compose.lab.yaml up -d
+Invoke-RestMethod http://127.0.0.1:8088/health</code></pre></div><p>dfir-soc-playbook-1 exited when Docker Desktop restarted and has no restart policy. Without it Wazuh and Shuffle still fire, but no IRIS case opens. Health must answer status ok.</p></li><li><h4>Copy the demo helper into the Wazuh manager</h4><div class="code"><button class="cp" type="button">Copy</button><pre><code>docker cp ..\demo\demo.sh single-node-wazuh.manager-1:/tmp/demo.sh
+docker exec single-node-wazuh.manager-1 sed -i &quot;s/\r$//&quot; /tmp/demo.sh</code></pre></div><p>Save demo.sh (below) as IMDR\demo\demo.sh first. The sed line removes Windows line endings.</p></li><li><h4>Make a one-word command for this PowerShell window</h4><div class="code"><button class="cp" type="button">Copy</button><pre><code>function demo($uc) { docker exec single-node-wazuh.manager-1 bash /tmp/demo.sh $uc }</code></pre></div><p>Now &#x27;demo uc5&#x27; runs a use case. Re-type this if you open a new window.</p></li><li><h4>Dry run every rule without raising alerts</h4><div class="code"><button class="cp" type="button">Copy</button><pre><code>docker exec single-node-wazuh.manager-1 bash /tmp/lt_ait.sh
+docker exec single-node-wazuh.manager-1 bash /tmp/lt_run.sh</code></pre></div><p>wazuh-logtest shows each sample reaching 100901 to 100907 and 100101 to 100801. This is also your fallback if the live pipeline fails.</p></li><li><h4>Rehearse one use case end to end, at least 10 minutes before the examiner</h4><div class="code"><button class="cp" type="button">Copy</button><pre><code>demo uc7</code></pre></div><p>Expect ALERT rule 100907 and, within a minute, a new IRIS case DFIR-100907-192.168.131.109. Rules 100901 and 100902 stay quiet for 5 and 10 minutes after they fire, so don&#x27;t rehearse UC1 or UC2 right before the real run.</p></li><li><h4>Open and log in to the tabs, in this order</h4><div class="code"><button class="cp" type="button">Copy</button><pre><code>https://localhost         Wazuh (Threat Hunting, Events)
+http://localhost:3001     Shuffle (workflow &quot;Wazuh alert to DFIR playbook&quot;)
+https://localhost:8444    MISP (event 1 EICAR, event 2 AIT attackers)
+https://localhost:8443    DFIR-IRIS (Cases, Alerts)</code></pre></div><p>Logins are in IMDR\stack\LAB-CREDENTIALS.txt. Accept the self-signed certificate warnings now, not in front of the examiner. Also open ait\results.md and dfir-soc-architecture.html.</p></li><li><h4>Quiet the laptop</h4><p>Close other heavy apps (the lab needs most of the 16 GB), plug in power, turn off sleep and notifications, and set the PowerShell font large.</p></li></ol>
+</div></section>
+
+<section class="band soft" id="order"><div class="wrap">
+ <h2>Running order: follow the attack, not the rule numbers</h2>
+ <p>Tell it as one intrusion on the harrison company: scan, find WordPress, drop a web shell, become root, stop a service, leak data. UC4 comes after UC5 because that is the order the attacker worked in.</p>
+ <div style="margin-top:16px"><div class="bar"><span class="lab">Story and architecture</span><span class="track"><span style="margin-left:0.0%;width:8.1%"></span></span><span class="min">3 min</span></div><div class="bar"><span class="lab">Four consoles tour</span><span class="track"><span style="margin-left:8.1%;width:5.4%"></span></span><span class="min">2 min</span></div><div class="bar"><span class="lab">UC1 service scan</span><span class="track"><span style="margin-left:13.5%;width:8.1%"></span></span><span class="min">3 min</span></div><div class="bar"><span class="lab">UC2/3 web scan</span><span class="track"><span style="margin-left:21.6%;width:8.1%"></span></span><span class="min">3 min</span></div><div class="bar"><span class="lab">UC5 web shell</span><span class="track"><span style="margin-left:29.7%;width:8.1%"></span></span><span class="min">3 min</span></div><div class="bar"><span class="lab">UC4 privilege escalation</span><span class="track"><span style="margin-left:37.8%;width:8.1%"></span></span><span class="min">3 min</span></div><div class="bar"><span class="lab">UC6 service stop</span><span class="track"><span style="margin-left:45.9%;width:8.1%"></span></span><span class="min">3 min</span></div><div class="bar"><span class="lab">UC7 DNS exfiltration</span><span class="track"><span style="margin-left:54.1%;width:8.1%"></span></span><span class="min">3 min</span></div><div class="bar"><span class="lab">UC8 full pipeline deep dive</span><span class="track"><span style="margin-left:62.2%;width:13.5%"></span></span><span class="min">5 min</span></div><div class="bar"><span class="lab">Account and EICAR stories</span><span class="track"><span style="margin-left:75.7%;width:13.5%"></span></span><span class="min">5 min</span></div><div class="bar"><span class="lab">Results, gaps, limits</span><span class="track"><span style="margin-left:89.2%;width:10.8%"></span></span><span class="min">4 min</span></div></div>
+ <p class="small">Opening line: "AIT-ADS is a public, labelled dataset of a ten-phase attack in eight simulated companies. I wrote rules for the phases host logs can see, scored them on all eight scenarios against AIT's labels, and now I'll replay real attack lines from the harrison scenario through the live stack."</p>
+</div></section>
+
+<section class="band" id="ait"><div class="wrap">
+ <h2>AIT use cases UC1 to UC7: one command each</h2>
+ <p>Each step appends the real harrison log line(s), with their original February 2022 timestamps, to the file the Wazuh manager reads. That is exactly the path an agent's log would take, without depending on the VM. Give each step about 15 seconds for the alert and up to a minute for the IRIS case.</p>
+ 
+<article class="uc" id="uc1">
+ <header><h3>UC1 · Service scan</h3><p class="meta">AIT phase service_scans · MITRE T1046 · rule 100901</p></header>
+ <figure class="flow"><div class="scroll"><svg viewBox="0 0 948 92" role="img" aria-label="UC1: auth.log to rule 100901 to IRIS case DFIR-100901-10.237.1.238"><rect x="1" y="12" width="170" height="68" rx="8" fill="none" stroke="currentColor" stroke-opacity="0.35"/><text x="86.0" y="38" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Log line</text><text x="86.0" y="60" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".85">auth.log</text><line x1="174" y1="46.0" x2="188" y2="46.0" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/><rect x="195" y="12" width="170" height="68" rx="8" fill="none" stroke="currentColor" stroke-opacity="0.35"/><text x="280.0" y="38" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Stock Wazuh</text><text x="280.0" y="60" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".85">5706 sshd banner grab</text><line x1="368" y1="46.0" x2="382" y2="46.0" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/><rect x="389" y="12" width="170" height="68" rx="8" fill="var(--teal)" stroke="var(--teal)" stroke-opacity="1"/><text x="474.0" y="38" text-anchor="middle" font-size="12" font-weight="600" fill="var(--on)">Custom rule</text><text x="474.0" y="60" text-anchor="middle" font-size="11.5" fill="var(--on)" opacity=".85">100901 · level 8</text><line x1="562" y1="46.0" x2="576" y2="46.0" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/><rect x="583" y="12" width="170" height="68" rx="8" fill="none" stroke="currentColor" stroke-opacity="0.35"/><text x="668.0" y="38" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Shuffle → MISP</text><text x="668.0" y="60" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".85">hit: harrison attacker</text><line x1="756" y1="46.0" x2="770" y2="46.0" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/><rect x="777" y="12" width="170" height="68" rx="8" fill="none" stroke="currentColor" stroke-opacity="0.35"/><text x="862.0" y="38" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">DFIR-IRIS case</text><text x="862.0" y="60" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".85">DFIR-100901-10.237.1.238</text></svg></div><figcaption>What the examiner sees move: sshd: Did not receive identification string from 10.237.1.238</figcaption></figure>
+ <div class="steps">
+  <div><h4>Say</h4><p>The attacker runs an nmap service scan. Nmap connects to SSH without speaking the protocol, and sshd logs that it never got an identification string. Wazuh&#x27;s stock rule 5706 sees that line; my rule 100901 promotes it to a scan alert with MITRE T1046.</p></div>
+  <div><h4>Run</h4><div class="code"><button class="cp" type="button">Copy</button><pre><code>demo uc1</code></pre></div><p class="small">Writes the real harrison log line(s) into <code>/var/log/ait/auth.log</code> inside the manager, waits 15 s and prints the alert.</p></div>
+  <div><h4>Show</h4><ol>
+   <li>Wazuh, Threat Hunting › Events: <code>rule.id:100901</code>. Expand the newest event: full_log, rule.mitre, location.</li>
+   <li>Shuffle, workflow "Wazuh alert to DFIR playbook" › runs: newest run, HTTP step response shows <code>soc_id</code> and <code>delivered: true</code>.</li>
+   <li>DFIR-IRIS, Cases: newest <b>DFIR-100901-10.237.1.238</b>. Summary lists evidence, MITRE, MISP result, recommended action.</li>
+  </ol></div>
+  <div><h4>Expect</h4><p>ALERT rule 100901 (level 8), who=10.237.1.238. The second line (Nmap NSE user agent in the web log) is suppressed on purpose: 100901 has ignore=300, one alert per 5 minutes, so a scan doesn&#x27;t flood the analyst.</p><p class="small">Offline: detected in 8/8 scenarios, 1 to 15 s after the phase began, 1 false positive in total.</p></div>
+ </div>
+</article>
+<article class="uc" id="uc2">
+ <header><h3>UC2 + UC3 · WordPress scan and directory brute force</h3><p class="meta">AIT phase wpscan, dirb · MITRE T1595.002, T1595.003 · rule 100902</p></header>
+ <figure class="flow"><div class="scroll"><svg viewBox="0 0 948 92" role="img" aria-label="UC2 + UC3: intranet-access.log to rule 100902 to IRIS case DFIR-100902-10.237.1.238"><rect x="1" y="12" width="170" height="68" rx="8" fill="none" stroke="currentColor" stroke-opacity="0.35"/><text x="86.0" y="38" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Log line</text><text x="86.0" y="60" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".85">intranet-access.log</text><line x1="174" y1="46.0" x2="188" y2="46.0" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/><rect x="195" y="12" width="170" height="68" rx="8" fill="none" stroke="currentColor" stroke-opacity="0.35"/><text x="280.0" y="38" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Stock Wazuh</text><text x="280.0" y="60" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".85">31101 → 31151 many 4xx fr…</text><line x1="368" y1="46.0" x2="382" y2="46.0" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/><rect x="389" y="12" width="170" height="68" rx="8" fill="var(--teal)" stroke="var(--teal)" stroke-opacity="1"/><text x="474.0" y="38" text-anchor="middle" font-size="12" font-weight="600" fill="var(--on)">Custom rule</text><text x="474.0" y="60" text-anchor="middle" font-size="11.5" fill="var(--on)" opacity=".85">100902 · level 10</text><line x1="562" y1="46.0" x2="576" y2="46.0" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/><rect x="583" y="12" width="170" height="68" rx="8" fill="none" stroke="currentColor" stroke-opacity="0.35"/><text x="668.0" y="38" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Shuffle → MISP</text><text x="668.0" y="60" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".85">hit: harrison attacker</text><line x1="756" y1="46.0" x2="770" y2="46.0" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/><rect x="777" y="12" width="170" height="68" rx="8" fill="none" stroke="currentColor" stroke-opacity="0.35"/><text x="862.0" y="38" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">DFIR-IRIS case</text><text x="862.0" y="60" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".85">DFIR-100902-10.237.1.238</text></svg></div><figcaption>What the examiner sees move: 32 requests from 10.237.1.238 answered 404/403 in one second</figcaption></figure>
+ <div class="steps">
+  <div><h4>Say</h4><p>wpscan and dirb both hammer the web server and collect hundreds of 404s. Stock rule 31151 counts 4xx answers from one source. In AIT, dirb alone causes about 29,000 of those per scenario, so 100902 sits on top with ignore=600: one alert per source per 10 minutes.</p></div>
+  <div><h4>Run</h4><div class="code"><button class="cp" type="button">Copy</button><pre><code>demo uc2</code></pre></div><p class="small">Writes the real harrison log line(s) into <code>/var/log/ait/intranet-access.log</code> inside the manager, waits 15 s and prints the alert.</p></div>
+  <div><h4>Show</h4><ol>
+   <li>Wazuh, Threat Hunting › Events: <code>rule.id:100902</code>. Expand the newest event: full_log, rule.mitre, location.</li>
+   <li>Shuffle, workflow "Wazuh alert to DFIR playbook" › runs: newest run, HTTP step response shows <code>soc_id</code> and <code>delivered: true</code>.</li>
+   <li>DFIR-IRIS, Cases: newest <b>DFIR-100902-10.237.1.238</b>. Summary lists evidence, MITRE, MISP result, recommended action.</li>
+  </ol></div>
+  <div><h4>Expect</h4><p>ALERT rule 100902 (level 10), who=10.237.1.238, one alert for 32 lines. UC2 and UC3 share this rule; the live sample is dirb, and wpscan is shown from the offline score (8/8).</p><p class="small">Offline: wpscan 8/8 (3 to 16 s), dirb 8/8 (1 to 2 s), 0 false positives.</p></div>
+ </div>
+</article>
+<article class="uc" id="uc4">
+ <header><h3>UC4 · Privilege escalation through su and sudo</h3><p class="meta">AIT phase privilege_escalation · MITRE T1078.003, T1548.003 · rule 100904</p></header>
+ <figure class="flow"><div class="scroll"><svg viewBox="0 0 948 92" role="img" aria-label="UC4: auth.log to rule 100904 to IRIS case DFIR-100904-jward"><rect x="1" y="12" width="170" height="68" rx="8" fill="none" stroke="currentColor" stroke-opacity="0.35"/><text x="86.0" y="38" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Log line</text><text x="86.0" y="60" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".85">auth.log</text><line x1="174" y1="46.0" x2="188" y2="46.0" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/><rect x="195" y="12" width="170" height="68" rx="8" fill="none" stroke="currentColor" stroke-opacity="0.35"/><text x="280.0" y="38" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Stock Wazuh</text><text x="280.0" y="60" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".85">5501 → helper 100908; 540…</text><line x1="368" y1="46.0" x2="382" y2="46.0" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/><rect x="389" y="12" width="170" height="68" rx="8" fill="var(--teal)" stroke="var(--teal)" stroke-opacity="1"/><text x="474.0" y="38" text-anchor="middle" font-size="12" font-weight="600" fill="var(--on)">Custom rule</text><text x="474.0" y="60" text-anchor="middle" font-size="11.5" fill="var(--on)" opacity=".85">100904 · level 12</text><line x1="562" y1="46.0" x2="576" y2="46.0" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/><rect x="583" y="12" width="170" height="68" rx="8" fill="none" stroke="currentColor" stroke-opacity="0.35"/><text x="668.0" y="38" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Shuffle → MISP</text><text x="668.0" y="60" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".85">no IP in sudo lines (expe…</text><line x1="756" y1="46.0" x2="770" y2="46.0" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/><rect x="777" y="12" width="170" height="68" rx="8" fill="none" stroke="currentColor" stroke-opacity="0.35"/><text x="862.0" y="38" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">DFIR-IRIS case</text><text x="862.0" y="60" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".85">DFIR-100904-jward</text></svg></div><figcaption>What the examiner sees move: su www-data → jward, then sudo /bin/cat /etc/shadow</figcaption></figure>
+ <div class="steps">
+  <div><h4>Say</h4><p>From the web shell the attacker is www-data. With the cracked password they su to jward and run sudo to read /etc/shadow. Helper rule 100908 marks &#x27;su opened by a service account (uid 1 to 999)&#x27;; 100904 fires when sudo to root follows within 10 minutes on the same host.</p></div>
+  <div><h4>Run</h4><div class="code"><button class="cp" type="button">Copy</button><pre><code>demo uc4</code></pre></div><p class="small">Writes the real harrison log line(s) into <code>/var/log/ait/auth.log</code> inside the manager, waits 15 s and prints the alert.</p></div>
+  <div><h4>Show</h4><ol>
+   <li>Wazuh, Threat Hunting › Events: <code>rule.id:100904</code>. Expand the newest event: full_log, rule.mitre, location.</li>
+   <li>Shuffle, workflow "Wazuh alert to DFIR playbook" › runs: newest run, HTTP step response shows <code>soc_id</code> and <code>delivered: true</code>.</li>
+   <li>DFIR-IRIS, Cases: newest <b>DFIR-100904-jward</b>. Summary lists evidence, MITRE, MISP result, recommended action.</li>
+  </ol></div>
+  <div><h4>Expect</h4><p>ALERT rule 100904 (level 12), who=jward. Helper 100908 is level 3, stays in Wazuh and is not forwarded. MISP has nothing to look up because sudo lines carry no IP; the case says so.</p><p class="small">100903 (first sudo by a user) uses Wazuh&#x27;s first-time memory. jward and mkoch were already seen in the replay, so it will not refire live. Show it from results.md: 8/8, with 7 admin first-sudos as by-design false positives.</p></div>
+ </div>
+</article>
+<article class="uc" id="uc5">
+ <header><h3>UC5 · Web shell upload and execution</h3><p class="meta">AIT phase webshell · MITRE T1190, T1505.003 · rule 100905</p></header>
+ <figure class="flow"><div class="scroll"><svg viewBox="0 0 948 92" role="img" aria-label="UC5: intranet-access.log to rule 100905 to IRIS case DFIR-100905-10.237.1.238"><rect x="1" y="12" width="170" height="68" rx="8" fill="none" stroke="currentColor" stroke-opacity="0.35"/><text x="86.0" y="38" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Log line</text><text x="86.0" y="60" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".85">intranet-access.log</text><line x1="174" y1="46.0" x2="188" y2="46.0" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/><rect x="195" y="12" width="170" height="68" rx="8" fill="none" stroke="currentColor" stroke-opacity="0.35"/><text x="280.0" y="38" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Stock Wazuh</text><text x="280.0" y="60" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".85">31100 web access</text><line x1="368" y1="46.0" x2="382" y2="46.0" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/><rect x="389" y="12" width="170" height="68" rx="8" fill="var(--teal)" stroke="var(--teal)" stroke-opacity="1"/><text x="474.0" y="38" text-anchor="middle" font-size="12" font-weight="600" fill="var(--on)">Custom rule</text><text x="474.0" y="60" text-anchor="middle" font-size="11.5" fill="var(--on)" opacity=".85">100905 · level 12</text><line x1="562" y1="46.0" x2="576" y2="46.0" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/><rect x="583" y="12" width="170" height="68" rx="8" fill="none" stroke="currentColor" stroke-opacity="0.35"/><text x="668.0" y="38" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Shuffle → MISP</text><text x="668.0" y="60" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".85">hit: harrison attacker</text><line x1="756" y1="46.0" x2="770" y2="46.0" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/><rect x="777" y="12" width="170" height="68" rx="8" fill="none" stroke="currentColor" stroke-opacity="0.35"/><text x="862.0" y="38" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">DFIR-IRIS case</text><text x="862.0" y="60" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".85">DFIR-100905-10.237.1.238</text></svg></div><figcaption>What the examiner sees move: GET /wp-content/uploads/2022/02/yumzrshbwn-….php?wp_meta=… 200</figcaption></figure>
+ <div class="steps">
+  <div><h4>Say</h4><p>The attacker abuses a vulnerable plugin to upload a PHP file and calls it. WordPress never serves PHP from wp-content/uploads, so a 2xx answer for a .php there is a web shell. The wp_meta parameter is base64 for [&#x27;ls&#x27;, &#x27;-l&#x27;, &#x27;/var/www&#x27;].</p></div>
+  <div><h4>Run</h4><div class="code"><button class="cp" type="button">Copy</button><pre><code>demo uc5</code></pre></div><p class="small">Writes the real harrison log line(s) into <code>/var/log/ait/intranet-access.log</code> inside the manager, waits 15 s and prints the alert.</p></div>
+  <div><h4>Show</h4><ol>
+   <li>Wazuh, Threat Hunting › Events: <code>rule.id:100905</code>. Expand the newest event: full_log, rule.mitre, location.</li>
+   <li>Shuffle, workflow "Wazuh alert to DFIR playbook" › runs: newest run, HTTP step response shows <code>soc_id</code> and <code>delivered: true</code>.</li>
+   <li>DFIR-IRIS, Cases: newest <b>DFIR-100905-10.237.1.238</b>. Summary lists evidence, MITRE, MISP result, recommended action.</li>
+  </ol></div>
+  <div><h4>Expect</h4><p>ALERT rule 100905 (level 12), who=10.237.1.238, MITRE T1190 + T1505.003.</p><p class="small">Offline: 8/8. Tuning story: the first version matched WordPress thumbnails (name-225x300.php), giving 43 false positives; excluding that pattern brought it to 0 without losing a detection.</p></div>
+ </div>
+</article>
+<article class="uc" id="uc6">
+ <header><h3>UC6 · Service stop before exfiltration</h3><p class="meta">AIT phase service_stop · MITRE T1489 · rule 100906</p></header>
+ <figure class="flow"><div class="scroll"><svg viewBox="0 0 948 92" role="img" aria-label="UC6: audit.log to rule 100906 to IRIS case DFIR-100906-autem"><rect x="1" y="12" width="170" height="68" rx="8" fill="none" stroke="currentColor" stroke-opacity="0.35"/><text x="86.0" y="38" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Log line</text><text x="86.0" y="60" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".85">audit.log</text><line x1="174" y1="46.0" x2="188" y2="46.0" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/><rect x="195" y="12" width="170" height="68" rx="8" fill="none" stroke="currentColor" stroke-opacity="0.35"/><text x="280.0" y="38" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Stock Wazuh</text><text x="280.0" y="60" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".85">80700 auditd</text><line x1="368" y1="46.0" x2="382" y2="46.0" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/><rect x="389" y="12" width="170" height="68" rx="8" fill="var(--teal)" stroke="var(--teal)" stroke-opacity="1"/><text x="474.0" y="38" text-anchor="middle" font-size="12" font-weight="600" fill="var(--on)">Custom rule</text><text x="474.0" y="60" text-anchor="middle" font-size="11.5" fill="var(--on)" opacity=".85">100906 · level 10</text><line x1="562" y1="46.0" x2="576" y2="46.0" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/><rect x="583" y="12" width="170" height="68" rx="8" fill="none" stroke="currentColor" stroke-opacity="0.35"/><text x="668.0" y="38" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Shuffle → MISP</text><text x="668.0" y="60" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".85">no indicator (expected)</text><line x1="756" y1="46.0" x2="770" y2="46.0" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/><rect x="777" y="12" width="170" height="68" rx="8" fill="none" stroke="currentColor" stroke-opacity="0.35"/><text x="862.0" y="38" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">DFIR-IRIS case</text><text x="862.0" y="60" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".85">DFIR-100906-autem</text></svg></div><figcaption>What the examiner sees move: auditd SERVICE_STOP unit=apt-daily, then unit=autem</figcaption></figure>
+ <div class="steps">
+  <div><h4>Say</h4><p>Before exfiltrating, the attacker stops a service. auditd writes SERVICE_STOP for every unit, including routine ones. 100906 ignores the baseline of 22 units learned on the days before the attack, so apt-daily stays quiet and the unknown unit &#x27;autem&#x27; alerts.</p></div>
+  <div><h4>Run</h4><div class="code"><button class="cp" type="button">Copy</button><pre><code>demo uc6</code></pre></div><p class="small">Writes the real harrison log line(s) into <code>/var/log/ait/audit.log</code> inside the manager, waits 15 s and prints the alert.</p></div>
+  <div><h4>Show</h4><ol>
+   <li>Wazuh, Threat Hunting › Events: <code>rule.id:100906</code>. Expand the newest event: full_log, rule.mitre, location.</li>
+   <li>Shuffle, workflow "Wazuh alert to DFIR playbook" › runs: newest run, HTTP step response shows <code>soc_id</code> and <code>delivered: true</code>.</li>
+   <li>DFIR-IRIS, Cases: newest <b>DFIR-100906-autem</b>. Summary lists evidence, MITRE, MISP result, recommended action.</li>
+  </ol></div>
+  <div><h4>Expect</h4><p>Exactly one alert: ALERT rule 100906 (level 10) for autem. The apt-daily line raises nothing: that is the negative test, in the same step.</p><p class="small">Offline: 8/8 (1 to 2 s), 1 false positive in total.</p></div>
+ </div>
+</article>
+<article class="uc" id="uc7">
+ <header><h3>UC7 · DNS exfiltration</h3><p class="meta">AIT phase dnsteal · MITRE T1048.003 · rule 100907</p></header>
+ <figure class="flow"><div class="scroll"><svg viewBox="0 0 948 92" role="img" aria-label="UC7: dnsexfil.log to rule 100907 to IRIS case DFIR-100907-192.168.131.109"><rect x="1" y="12" width="170" height="68" rx="8" fill="none" stroke="currentColor" stroke-opacity="0.35"/><text x="86.0" y="38" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Log line</text><text x="86.0" y="60" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".85">dnsexfil.log</text><line x1="174" y1="46.0" x2="188" y2="46.0" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/><rect x="195" y="12" width="170" height="68" rx="8" fill="none" stroke="currentColor" stroke-opacity="0.35"/><text x="280.0" y="38" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Stock Wazuh</text><text x="280.0" y="60" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".85">decoder dfir-dnsexfil (dn…</text><line x1="368" y1="46.0" x2="382" y2="46.0" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/><rect x="389" y="12" width="170" height="68" rx="8" fill="var(--teal)" stroke="var(--teal)" stroke-opacity="1"/><text x="474.0" y="38" text-anchor="middle" font-size="12" font-weight="600" fill="var(--on)">Custom rule</text><text x="474.0" y="60" text-anchor="middle" font-size="11.5" fill="var(--on)" opacity=".85">100907 · level 12</text><line x1="562" y1="46.0" x2="576" y2="46.0" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/><rect x="583" y="12" width="170" height="68" rx="8" fill="none" stroke="currentColor" stroke-opacity="0.35"/><text x="668.0" y="38" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Shuffle → MISP</text><text x="668.0" y="60" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".85">hit on greer.biz</text><line x1="756" y1="46.0" x2="770" y2="46.0" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/><rect x="777" y="12" width="170" height="68" rx="8" fill="none" stroke="currentColor" stroke-opacity="0.35"/><text x="862.0" y="38" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">DFIR-IRIS case</text><text x="862.0" y="60" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".85">DFIR-100907-192.168.131.1…</text></svg></div><figcaption>What the examiner sees move: dfir-dnsexfil: src=192.168.131.109 queries=5 max_entropy=5.22 sample=….greer.biz</figcaption></figure>
+ <div class="steps">
+  <div><h4>Say</h4><p>Data leaves inside DNS names. dns_entropy.py reads dnsmasq.log and flags a query when its longest label has 30+ characters at 4.0+ bits of Shannon entropy per character. Five such queries from one host in 10 minutes become one finding line, which Wazuh decodes into 100907.</p></div>
+  <div><h4>Run</h4><div class="code"><button class="cp" type="button">Copy</button><pre><code>demo uc7</code></pre></div><p class="small">Writes the real harrison log line(s) into <code>/var/log/ait/dnsexfil.log</code> inside the manager, waits 15 s and prints the alert.</p></div>
+  <div><h4>Show</h4><ol>
+   <li>Wazuh, Threat Hunting › Events: <code>rule.id:100907</code>. Expand the newest event: full_log, rule.mitre, location.</li>
+   <li>Shuffle, workflow "Wazuh alert to DFIR playbook" › runs: newest run, HTTP step response shows <code>soc_id</code> and <code>delivered: true</code>.</li>
+   <li>DFIR-IRIS, Cases: newest <b>DFIR-100907-192.168.131.109</b>. Summary lists evidence, MITRE, MISP result, recommended action.</li>
+  </ol></div>
+  <div><h4>Expect</h4><p>ALERT rule 100907 (level 12), who=192.168.131.109. In IRIS, MISP matches the exfiltration domain greer.biz.</p><p class="small">Scored per query against AIT&#x27;s line labels: precision 0.99, recall 0.98 to 0.999 in 7 scenarios (shaw has no exfiltration). Against the 1 to 2 hour time window it looks like 0/8, because the exfiltration runs for days: explain why line labels are the fair measure.</p></div>
+ </div>
+</article>
+</div></section>
+
+<section class="band soft" id="uc8"><div class="wrap">
+ <h2>UC8: walk one alert through the whole pipeline</h2>
+ <p>Use the UC5 web shell alert you just raised. This is the integration use case, so slow down and open every hop.</p>
+ <div class="two">
+  <div><h4>1 · Wazuh</h4><p>Threat Hunting › Events, <code>rule.id:100905</code>. Show rule.mitre (T1190, T1505.003), data.srcip, data.url and full_log. Point out that only rules 100101 to 100801 and 100901 to 100907 are forwarded to Shuffle (wazuh/integration/shuffle.xml), not the whole alert stream.</p></div>
+  <div><h4>2 · Shuffle</h4><p>Open "Wazuh alert to DFIR playbook". The webhook trigger received the Wazuh JSON; the HTTP step posted it to the playbook on :8088. Open the newest run and show the response: rule_id, soc_id, enrichment and delivered.</p></div>
+  <div><h4>3 · MISP</h4><p>Event 2 holds the eight AIT attacker addresses and greer.biz; event 1 holds the EICAR SHA-256. Search attribute <code>10.237.1.238</code> to show the playbook's lookup hits a real indicator.</p></div>
+  <div><h4>4 · DFIR-IRIS</h4><p>Cases › DFIR-100905-10.237.1.238. The description has the evidence (log, URL, raw line), MITRE, the MISP result and the recommended action. Alerts shows the matching alert with the original Wazuh JSON attached.</p></div>
+  <div><h4>5 · Human in the loop</h4><p>Say it plainly: the playbook never blocks an IP or disables an account. It writes a recommended action, and an analyst decides. That design choice is in both synopses.</p></div>
+  <div><h4>6 · De-duplication</h4><p>In the replay, 15 web shell alerts and 10 DNS alerts each became one IRIS case, because the playbook keeps one case per rule and source per window. Show that 417,468 lines produced only 7 cases.</p></div>
+ </div>
+ <details><summary>Optional: the full harrison replay (14 minutes)</summary>
+ <p>Only if the examiner asks for the whole dataset live. Start it at the very beginning and come back to it at the end, and skip the per-use-case steps that would collide with it (UC1 and UC2 rules go quiet for 5 and 10 minutes after firing). It appends 417k lines, so expect the same 7 cases again.</p>
+ <div class="code"><button class="cp" type="button">Copy</button><pre><code>cd C:\path\to\IMDR\dfir-soc
+python ait\replay.py ..\ait harrison --speed 10
+docker exec single-node-wazuh.manager-1 bash /tmp/rp_status.sh</code></pre></div>
+ <p class="small">replay.py returns at once; the writer runs inside the manager. --speed 10 is the tested speed; the default is 20.</p></details>
+</div></section>
+
+<section class="band" id="lab"><div class="wrap">
+ <h2>Account takeover and EICAR stories (first synopsis)</h2>
+ <p>These are the original eight use cases, kept as regression tests. The helper stamps each sample with the current time and appends it to <code>/var/log/dfir-lab.log</code>, which the manager reads. Run two or three live (impossible travel, brute force, EICAR persistence work well), then show all eight at once with <code>lt_run.sh</code>.</p>
+ <div class="scroll"><table class="stack"><thead><tr><th>Run</th><th>Rule</th><th>Use case</th><th>Lines written</th><th>IRIS case</th><th>MISP</th></tr></thead><tbody><tr><td><code>demo travel</code></td><td>100101</td><td>Impossible travel</td><td>alice: success in DE, then BR</td><td><code>DFIR-100101-alice</code></td><td>no match (documentation IPs)</td></tr><tr><td><code>demo bruteforce</code></td><td>100202</td><td>Failures then success</td><td>bob: 6 failures, then success, same IP</td><td><code>DFIR-100202-bob</code></td><td>no match</td></tr><tr><td><code>demo otherip</code></td><td>100301</td><td>Failures from one IP, success from another</td><td>carol: 3 failures, success from a new IP</td><td><code>DFIR-100301-carol</code></td><td>no match</td></tr><tr><td><code>demo vpn</code></td><td>100401</td><td>Suspicious VPN login</td><td>dave: VPN failures, success from a new source</td><td><code>DFIR-100401-dave</code></td><td>no match</td></tr><tr><td><code>demo country</code></td><td>100501</td><td>Unusual country</td><td>eve: fails in DE, succeeds from NG</td><td><code>DFIR-100501-eve</code></td><td>no match</td></tr><tr><td><code>demo eicar-exec</code></td><td>100601</td><td>EICAR executed</td><td>Sysmon: temp/sample.com started</td><td><code>DFIR-100601-bob</code></td><td>hit: EICAR antivirus test file</td></tr><tr><td><code>demo eicar-write</code></td><td>100701</td><td>EICAR written to disk</td><td>Sysmon: temp/sample.com created</td><td><code>DFIR-100701-bob</code></td><td>hit: EICAR antivirus test file</td></tr><tr><td><code>demo eicar-persist</code></td><td>100801</td><td>EICAR in Startup</td><td>Sysmon: startup/update.com</td><td><code>DFIR-100801-bob</code></td><td>hit: EICAR antivirus test file</td></tr></tbody></table></div>
+ <p class="small">The login stories use documentation addresses (203.0.113.x, 198.51.100.x) that are not in MISP, so their cases say "no matching attribute". That shows the enrichment reports a miss honestly. The EICAR stories hit MISP event 1.</p>
+ <h4 style="margin-top:22px">Negative tests</h4>
+ <p><code>demo benign</code> writes one ordinary login from a home country; <code>demo uc6-known</code> stops the routine unit apt-daily. Both must print "No custom-rule alert". Synopsis 1 promised negative test cases; this is them, live.</p>
+ <p class="small">Offline equivalent: <code>python lab\demo.py</code> prints each story's log lines and the case it would open, with no services running.</p>
+</div></section>
+
+<section class="band soft" id="evidence"><div class="wrap">
+ <h2>Results and gaps: 6 of 7 in-scope phases caught in 8 of 8 scenarios</h2>
+ <p>Open <code>ait\results.md</code>. Detection delays were 1 to 19 seconds from the start of each phase, and rules 100901 to 100906 produced 9 false positives across all eight scenarios. UC7 is the seventh: 0.99 precision per query against AIT's line labels.</p>
+ <div class="scroll"><table class="stack"><thead><tr><th>Phase</th><th>Status</th><th>What to say</th></tr></thead><tbody>
+ <tr><td>network scans</td><td>gap</td><td>ICMP/ARP host discovery leaves no line in any host log; only a network sensor such as Suricata sees it.</td></tr>
+ <tr><td>cracking</td><td>gap</td><td>The hashes are cracked offline on the attacker's machine. There is nothing to log.</td></tr>
+ <tr><td>reverse shell</td><td>gap</td><td>The outbound connection writes no web, auth or audit line. It needs process or network telemetry (Sysmon for Linux, auditd execve rules, Zeek) that AIT did not record.</td></tr>
+ </tbody></table></div>
+ <p>Tests: <code>python -m pytest</code> in dfir-soc collects 34 tests. The eight-scenario scoring runs only with <code>$env:AIT_DATA = 'C:\path\to\IMDR\ait'</code> and takes about 6 minutes, so run it before the demo and show the output rather than running it live. Don't re-run <code>score.py</code>: it rewrites results.md.</p>
+</div></section>
+
+<section class="band" id="fallback"><div class="wrap">
+ <h2>If something breaks, drop one layer and keep going</h2>
+ <div class="two">
+  <div><h4>No alert after 15 s</h4><p>Run it again with a longer wait: <code>docker exec -e WAIT=40 single-node-wazuh.manager-1 bash /tmp/demo.sh uc5</code>. For UC1 or UC2, the rule may still be in its 5 or 10 minute quiet period: show the logic with wazuh-logtest instead.</p><div class="code"><button class="cp" type="button">Copy</button><pre><code>docker exec single-node-wazuh.manager-1 bash /tmp/lt_each.sh /tmp/ait_lt/uc5_webshell.txt</code></pre></div></div>
+  <div><h4>Alert, but no IRIS case</h4><p>Check the playbook is up (<code>Invoke-RestMethod http://127.0.0.1:8088/health</code>) and the case is not deduplicated. If Shuffle is the problem, post the alert straight to the playbook to show MISP and IRIS still work (save alert-100905.json in IMDR\demo):</p><div class="code"><button class="cp" type="button">Copy</button><pre><code>$t = ((Get-Content .env | Select-String &#x27;^LAB_TOKEN=&#x27;).Line -split &#x27;=&#x27;,2)[1]
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8088/v1/playbook -Headers @{&#x27;X-Lab-Token&#x27;=$t} -ContentType &#x27;application/json&#x27; -InFile ..\demo\alert-100905.json</code></pre></div></div>
+  <div><h4>Docker or the dashboard is down</h4><p>Show the evidence that needs no services: <code>python lab\demo.py</code>, the pytest output, ait\results.md, and yesterday's 7 IRIS cases if IRIS is still up. Say what failed; examiners respect an honest fallback.</p></div>
+ </div>
+ <h4 style="margin-top:22px">Don't use</h4>
+ <p><code>e2e.sh</code> writes a broken source address (<code>203.0.113.\</code>) in its impossible-travel lines, so 100101 cannot fire from it. <code>demo travel</code> uses the correct lines. Leave tenzir-node unstarted.</p>
+ <h4 style="margin-top:22px">The remote Windows VM</h4>
+ <p>It was meant to be a monitored endpoint, but agent enrolment to the laptop on port 1515 was never confirmed. Leave it out. If asked, say that injected lines go into a file the manager reads, the same decoders and rules an agent's events would hit, and the agent link is a deployment step, not a detection step. If you want to try it anyway, on the VM run <code>Test-NetConnection 10.10.11.180 -Port 1515</code>; it must succeed before an agent can enrol.</p>
+</div></section>
+
+<section class="band soft" id="helper"><div class="wrap">
+ <h2>demo.sh</h2>
+ <p>Save as <code>IMDR\demo\demo.sh</code>. It only appends the sample lines that are already inside the manager (/tmp/ait_lt and /tmp/lt) and reads alerts.json; it changes no configuration. Then copy it in with checklist step 4.</p>
+ <div class="code"><button class="cp" type="button">Copy</button><pre><code>#!/bin/bash
+# DFIR lab examiner demo: write one use case into a log the Wazuh manager watches,
+# wait, then print the custom-rule alerts it raised.
+#   copy in:  docker cp demo.sh single-node-wazuh.manager-1:/tmp/demo.sh
+#   run:      docker exec single-node-wazuh.manager-1 bash /tmp/demo.sh uc5
+# Uses the sample lines already in the manager: /tmp/ait_lt (AIT, harrison) and /tmp/lt (lab stories).
+set -u
+A=${ALERTS:-/var/ossec/logs/alerts/alerts.json}
+PY=${PY:-/var/ossec/framework/python/bin/python3}
+T=${AIT_LT:-/tmp/ait_lt}; L=${LT:-/tmp/lt}; AIT=${AIT_LOG:-/var/log/ait}; LAB=${LAB_LOG:-/var/log/dfir-lab.log}
+now() { date &#x27;+%b %d %H:%M:%S&#x27;; }
+lab() { sed &quot;s/^[A-Z][a-z][a-z] [ 0-9][0-9] [0-9][0-9]:[0-9][0-9]:[0-9][0-9]/$(now)/&quot; &quot;$L/lt_$1.txt&quot; &gt;&gt; &quot;$LAB&quot;; }
+before=$(wc -l &lt; &quot;$A&quot;)
+case &quot;${1:-}&quot; in
+  uc1) cat &quot;$T/uc1_sshd.txt&quot; &gt;&gt; &quot;$AIT/auth.log&quot;; sleep 1; cat &quot;$T/uc1_nmap_web.txt&quot; &gt;&gt; &quot;$AIT/intranet-access.log&quot; ;;
+  uc2|uc3) cat &quot;$T/uc3_dirb.txt&quot; &gt;&gt; &quot;$AIT/intranet-access.log&quot; ;;
+  uc4) cat &quot;$T/uc4_su_sudo.txt&quot; &gt;&gt; &quot;$AIT/auth.log&quot; ;;
+  uc5) cat &quot;$T/uc5_webshell.txt&quot; &gt;&gt; &quot;$AIT/intranet-access.log&quot; ;;
+  uc6) cat &quot;$T/uc6_stop_known.txt&quot; &gt;&gt; &quot;$AIT/audit.log&quot;; sleep 1; cat &quot;$T/uc6_stop_unknown.txt&quot; &gt;&gt; &quot;$AIT/audit.log&quot; ;;
+  uc6-known) cat &quot;$T/uc6_stop_known.txt&quot; &gt;&gt; &quot;$AIT/audit.log&quot; ;;
+  uc7) cat &quot;$T/uc7_dnsexfil.txt&quot; &gt;&gt; &quot;$AIT/dnsexfil.log&quot; ;;
+  travel) lab impossible-travel ;;
+  bruteforce) lab failures-then-success ;;
+  otherip) lab failure-ip-then-other-success ;;
+  vpn) lab vpn-new-source ;;
+  country) lab unusual-country ;;
+  eicar-exec) lab eicar-executed ;;
+  eicar-write) lab eicar-written ;;
+  eicar-persist) lab eicar-persistence ;;
+  benign) echo &quot;$(now) lab-host dfir-lab: action=login result=success user=dave srcip=203.0.113.5 country=DE service=ssh sha256=- path=-&quot; &gt;&gt; &quot;$LAB&quot; ;;
+  *) echo &quot;usage: demo.sh uc1|uc2|uc4|uc5|uc6|uc6-known|uc7|travel|bruteforce|otherip|vpn|country|eicar-exec|eicar-write|eicar-persist|benign&quot;; exit 1 ;;
+esac
+echo &quot;[$(date &#x27;+%H:%M:%S&#x27;)] wrote &#x27;$1&#x27; lines; waiting ${WAIT:-15}s for Wazuh...&quot;
+sleep &quot;${WAIT:-15}&quot;
+tail -n +&quot;$((before + 1))&quot; &quot;$A&quot; &gt; /tmp/demo_new.json
+&quot;$PY&quot; - &lt;&lt;&#x27;PYEOF&#x27;
+import json
+n = 0
+for line in open(&quot;/tmp/demo_new.json&quot;, errors=&quot;replace&quot;):
+    try:
+        a = json.loads(line)
+    except ValueError:
+        continue
+    r = a.get(&quot;rule&quot;, {})
+    rid = str(r.get(&quot;id&quot;, &quot;&quot;))
+    if not (rid.isdigit() and 100100 &lt;= int(rid) &lt;= 100999):
+        continue
+    d = a.get(&quot;data&quot;, {})
+    who = d.get(&quot;srcip&quot;) or d.get(&quot;srcuser&quot;) or d.get(&quot;dstuser&quot;) or &quot;&quot;
+    mitre = &quot;,&quot;.join((r.get(&quot;mitre&quot;) or {}).get(&quot;id&quot;, []))
+    n += 1
+    print(f&quot;ALERT rule {rid} (level {r.get(&#x27;level&#x27;)}) {r.get(&#x27;description&#x27;)}  who={who}  mitre={mitre}  log={a.get(&#x27;location&#x27;, &#x27;&#x27;)}&quot;)
+if n == 0:
+    print(&quot;No custom-rule alert. Expected for &#x27;benign&#x27; and &#x27;uc6-known&#x27;; otherwise see Troubleshooting.&quot;)
+PYEOF
+</code></pre></div>
+ <details><summary>alert-100905.json (for the Shuffle bypass)</summary><div class="code"><button class="cp" type="button">Copy</button><pre><code>{
+  &quot;timestamp&quot;: &quot;2026-12-17T10:00:00.000+0000&quot;,
+  &quot;rule&quot;: {&quot;id&quot;: &quot;100905&quot;, &quot;level&quot;: 12, &quot;description&quot;: &quot;AIT UC5: PHP file executed from the WordPress uploads directory (web shell)&quot;, &quot;mitre&quot;: {&quot;id&quot;: [&quot;T1190&quot;, &quot;T1505.003&quot;]}, &quot;groups&quot;: [&quot;ait&quot;, &quot;dfir_lab&quot;, &quot;web&quot;, &quot;attack&quot;, &quot;webshell&quot;]},
+  &quot;agent&quot;: {&quot;id&quot;: &quot;000&quot;, &quot;name&quot;: &quot;wazuh.manager&quot;},
+  &quot;location&quot;: &quot;/var/log/ait/intranet-access.log&quot;,
+  &quot;data&quot;: {&quot;srcip&quot;: &quot;10.237.1.238&quot;, &quot;protocol&quot;: &quot;GET&quot;, &quot;url&quot;: &quot;/wp-content/uploads/2022/02/yumzrshbwn-1644306962.5811.php?wp_meta=WyJscyIsICItbCIsICIvdmFyL3d3dyJd&quot;, &quot;id&quot;: &quot;200&quot;},
+  &quot;full_log&quot;: &quot;10.237.1.238 - - [08/Feb/2022:07:56:05 +0000] \&quot;GET /wp-content/uploads/2022/02/yumzrshbwn-1644306962.5811.php?wp_meta=WyJscyIsICItbCIsICIvdmFyL3d3dyJd HTTP/1.1\&quot; 200 506904 \&quot;-\&quot; \&quot;python-requests/2.27.1\&quot;&quot;
+}
+</code></pre></div></details>
+</div></section>
+
+<script>{
+for (const b of document.querySelectorAll('.cp')) b.addEventListener('click', async () => {
+  const t = b.nextElementSibling.textContent;
+  try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; }
+  catch (e) { const r = document.createRange(); r.selectNodeContents(b.nextElementSibling); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Selected'; }
+  setTimeout(() => b.textContent = 'Copy', 1500);
+});
+}</script>
+</body></html>

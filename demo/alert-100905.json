@@ -1,0 +1,8 @@
+{
+  "timestamp": "2026-12-17T10:00:00.000+0000",
+  "rule": {"id": "100905", "level": 12, "description": "AIT UC5: PHP file executed from the WordPress uploads directory (web shell)", "mitre": {"id": ["T1190", "T1505.003"]}, "groups": ["ait", "dfir_lab", "web", "attack", "webshell"]},
+  "agent": {"id": "000", "name": "wazuh.manager"},
+  "location": "/var/log/ait/intranet-access.log",
+  "data": {"srcip": "10.237.1.238", "protocol": "GET", "url": "/wp-content/uploads/2022/02/yumzrshbwn-1644306962.5811.php?wp_meta=WyJscyIsICItbCIsICIvdmFyL3d3dyJd", "id": "200"},
+  "full_log": "10.237.1.238 - - [08/Feb/2022:07:56:05 +0000] \"GET /wp-content/uploads/2022/02/yumzrshbwn-1644306962.5811.php?wp_meta=WyJscyIsICItbCIsICIvdmFyL3d3dyJd HTTP/1.1\" 200 506904 \"-\" \"python-requests/2.27.1\""
+}

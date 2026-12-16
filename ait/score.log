@@ -1,0 +1,25 @@
+﻿fox              detections=  240 fp=  224 service_scans=Y wpscan=Y dirb=Y webshell=Y privilege_escalation=Y service_stop=Y dnsteal=-
+harrison         detections=  420 fp=  403 service_scans=Y wpscan=Y dirb=Y webshell=Y privilege_escalation=Y service_stop=Y dnsteal=-
+russellmitchell  detections=  346 fp=  323 service_scans=Y wpscan=Y dirb=Y webshell=Y privilege_escalation=Y service_stop=Y dnsteal=-
+santos           detections=  231 fp=  218 service_scans=Y wpscan=Y dirb=Y webshell=Y privilege_escalation=Y service_stop=Y dnsteal=-
+shaw             detections=   15 fp=    8 service_scans=Y wpscan=Y dirb=Y webshell=Y privilege_escalation=Y service_stop=Y dnsteal=-
+wardbeck         detections=  191 fp=  180 service_scans=Y wpscan=Y dirb=Y webshell=Y privilege_escalation=Y service_stop=Y dnsteal=-
+wheeler          detections=  320 fp=  305 service_scans=Y wpscan=Y dirb=Y webshell=Y privilege_escalation=Y service_stop=Y dnsteal=-
+wilson           detections=  345 fp=  326 service_scans=Y wpscan=Y dirb=Y webshell=Y privilege_escalation=Y service_stop=Y dnsteal=-
+DNS per-line: {'fox': (0.993, 0.997), 'harrison': (0.994, 0.987), 'russellmitchell': (0.996, 0.999), 'santos': (0.99, 0.998), 'shaw': (0.0, 0.0), 'wardbeck': (0.993, 0.979), 'wheeler': (0.994, 0.986), 'wilson': (0.989, 0.983)}
+
+| Phase | Rules | fox | harrison | russellmitchell | santos | shaw | wardbeck | wheeler | wilson | Detected |
+|---|---|---|---|---|---|---|---|---|---|---|
+| network_scans | none | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | gap |
+| service_scans | 100901 | yes (15s) | yes (1s) | yes (1s) | yes (2s) | yes (1s) | yes (1s) | yes (1s) | yes (2s) | 8/8 |
+| wpscan | 100902 | yes (5s) | yes (16s) | yes (11s) | yes (3s) | yes (8s) | yes (3s) | yes (5s) | yes (4s) | 8/8 |
+| dirb | 100902 | yes (1s) | yes (1s) | yes (1s) | yes (2s) | yes (1s) | yes (1s) | yes (1s) | yes (1s) | 8/8 |
+| webshell | 100905 | yes (4s) | yes (6s) | yes (4s) | yes (2s) | yes (3s) | yes (4s) | yes (3s) | yes (4s) | 8/8 |
+| cracking | none | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | gap |
+| reverse_shell | none | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | gap |
+| privilege_escalation | 100903, 100904 | yes (11s) | yes (17s) | yes (19s) | yes (10s) | yes (12s) | yes (14s) | yes (15s) | yes (14s) | 8/8 |
+| service_stop | 100906 | yes (2s) | yes (2s) | yes (1s) | yes (1s) | yes (1s) | yes (1s) | yes (1s) | yes (2s) | 8/8 |
+| dnsteal | 100907 | see UC7 | see UC7 | see UC7 | see UC7 | see UC7 | see UC7 | see UC7 | see UC7 | per-line labels |
+| false positives, rules 100901-100906 | outside all windows | 2 | 0 | 0 | 1 | 1 | 2 | 0 | 3 | 9 |
+| 100907 alerts outside the dnsteal window | see UC7 | 222 | 403 | 323 | 217 | 7 | 178 | 305 | 323 | 1978 |
+FP by rule: {'100907': 1978, '100903': 7, '100901': 1, '100906': 1}
